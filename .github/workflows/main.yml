@@ -1,3 +1,4 @@
+
 name: Build Winora 11 APK
 
 on:
@@ -12,21 +13,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Install Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Extract project
+        run: |
+          unzip -o Winora-11-projeto.zip -d /tmp/winora
+          ls -la /tmp/winora/Win11Mobile
 
       - name: Build APK
         run: |
-          if [ -d Win11Mobile ]; then cd Win11Mobile; fi
+          cd /tmp/winora/Win11Mobile
           gradle assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: Winora-11-APK
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: /tmp/winora/Win11Mobile/app/build/outputs/apk/debug/app-debug.apk
